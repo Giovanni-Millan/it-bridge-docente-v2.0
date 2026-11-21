@@ -15,7 +15,14 @@ import { Link } from "react-router-dom";
 import { supabase } from "../../supabaseClient";
 import Avatar from "../../components/Avatar.jsx";
 import { PERIODO_ACTUAL } from "../../utils/periodoActual";
-import { esTipoActivo, etiquetaNivel, badgeNivel, esSedeVirtual } from "../../utils/nivelesActivos.js";
+import {
+  esTipoActivo,
+  etiquetaModalidad,
+  badgeModalidad,
+  modalidadDe,
+  muestraCarrera,
+  esSedeVirtual,
+} from "../../utils/nivelesActivos.js";
 
 export default function Dashboard() {
   const [profesor, setProfesor] = useState(null);
@@ -98,9 +105,8 @@ export default function Dashboard() {
     window.location.href = "/";
   };
 
-  // Filtros rápidos de "Mis Grupos" (v2.0): Universidad (cualquier
-  // modalidad), Virtual (grupos de la sede Virtual: Universidad Virtual y
-  // Preparatoria Virtual) y Preparatoria Virtual. Colores = badges de abajo.
+  // Filtros rápidos de "Mis Grupos" (v2.0) por modalidad: Universidad
+  // (presencial), Universidad Virtual y Preparatoria Virtual. Colores = badges de abajo.
   const FILTROS_TIPO = [
     {
       valor: "todos",
@@ -114,21 +120,21 @@ export default function Dashboard() {
       etiqueta: "Universidad",
       activo: "bg-blue-700 text-white border-blue-700",
       inactivo: "bg-white text-blue-700 border-blue-200 hover:bg-blue-50",
-      coincide: (g) => g.tipo === "universidad",
+      coincide: (g) => modalidadDe(g) === "universidad",
     },
     {
-      valor: "virtual",
-      etiqueta: "Virtual",
+      valor: "universidad_virtual",
+      etiqueta: "Universidad Virtual",
       activo: "bg-cyan-700 text-white border-cyan-700",
       inactivo: "bg-white text-cyan-700 border-cyan-200 hover:bg-cyan-50",
-      coincide: (g) => esSedeVirtual(g.sede_nombre),
+      coincide: (g) => modalidadDe(g) === "universidad_virtual",
     },
     {
       valor: "preparatoria_virtual",
       etiqueta: "Preparatoria Virtual",
-      activo: "bg-cyan-900 text-white border-cyan-900",
-      inactivo: "bg-white text-cyan-900 border-cyan-200 hover:bg-cyan-50",
-      coincide: (g) => g.tipo === "preparatoria_virtual",
+      activo: "bg-teal-700 text-white border-teal-700",
+      inactivo: "bg-white text-teal-700 border-teal-200 hover:bg-teal-50",
+      coincide: (g) => modalidadDe(g) === "preparatoria_virtual",
     },
   ];
   const filtroTipoActual = FILTROS_TIPO.find((f) => f.valor === filtroTipo) || FILTROS_TIPO[0];
@@ -310,12 +316,14 @@ export default function Dashboard() {
                       {grupo.materia}
                     </p>
                   )}
-                  <span className={`inline-block text-xs font-semibold px-2.5 py-1 rounded-full mb-1 ${badgeNivel(grupo.tipo)}`}>
-                    {etiquetaNivel(grupo.tipo)}
+                  <span className={`inline-block text-xs font-semibold px-2.5 py-1 rounded-full mb-1 ${badgeModalidad(grupo)}`}>
+                    {etiquetaModalidad(grupo)}
                   </span>
-                  <p className="text-gray-600 text-sm font-medium mb-1">
-                    {grupo.carrera_nombre || "Sin carrera asignada"}
-                  </p>
+                  {muestraCarrera(grupo) && (
+                    <p className="text-gray-600 text-sm font-medium mb-1">
+                      {grupo.carrera_nombre || "Sin carrera asignada"}
+                    </p>
+                  )}
                   {(grupo.tipo === "bachillerato" || grupo.tipo === "secundaria") &&
                     grupo.semestre && (
                       <p className="text-gray-400 text-xs mb-2">

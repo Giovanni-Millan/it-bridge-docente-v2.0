@@ -5,7 +5,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowLeft, faUserGraduate, faSearch } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate, useParams } from "react-router-dom";
 import Swal from "sweetalert2";
-import { etiquetaNivel, badgeNivel, esSedeVirtual } from "../../utils/nivelesActivos.js";
+import { etiquetaModalidad, badgeModalidad, muestraCarrera, esSedeVirtual } from "../../utils/nivelesActivos.js";
 
 export default function MiGrupo() {
   const { id_grupo } = useParams();
@@ -114,8 +114,8 @@ export default function MiGrupo() {
           <div className="bg-white rounded-2xl shadow-md p-6 mb-8 border border-gray-100">
             <div className="flex items-center gap-2 mb-1">
               <h1 className="text-2xl md:text-3xl font-bold text-gray-800">{grupo.nombre}</h1>
-              <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${badgeNivel(grupo.tipo)}`}>
-                {etiquetaNivel(grupo.tipo)}
+              <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${badgeModalidad(grupo)}`}>
+                {etiquetaModalidad(grupo)}
               </span>
               {grupo.sede_nombre && (
                 <span
@@ -127,7 +127,9 @@ export default function MiGrupo() {
                 </span>
               )}
             </div>
-            <p className="text-purple-700 font-medium mt-1">{grupo.carrera_nombre || "Sin carrera asignada"}</p>
+            {muestraCarrera(grupo) && (
+              <p className="text-purple-700 font-medium mt-1">{grupo.carrera_nombre || "Sin carrera asignada"}</p>
+            )}
             {grupo.tipo === "universidad" && grupo.cuatrimestre && (
               <p className="text-sm text-gray-500 mt-1">Cuatrimestre {grupo.cuatrimestre}</p>
             )}
