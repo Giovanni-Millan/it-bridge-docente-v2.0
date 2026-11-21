@@ -22,6 +22,7 @@ import {
   modalidadDe,
   muestraCarrera,
   esSedeVirtual,
+  ASISTENCIA_VISIBLE,
 } from "../../utils/nivelesActivos.js";
 
 export default function Dashboard() {
@@ -337,13 +338,16 @@ export default function Dashboard() {
                     {grupo.total_alumnos} alumno{grupo.total_alumnos === 1 ? "" : "s"}
                   </p>
                   <div className="flex gap-2 w-full">
-                    <Link
-                      to={`/Asistencia/${grupo.id_grupo}`}
-                      className="flex-1 inline-flex items-center justify-center gap-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 text-sm font-semibold px-3 py-2 rounded-xl transition"
-                    >
-                      <FontAwesomeIcon icon={faClipboardCheck} />
-                      Asistencia
-                    </Link>
+                    {/* v2.0: asistencia oculta (ASISTENCIA_VISIBLE en utils/nivelesActivos.js) */}
+                    {ASISTENCIA_VISIBLE && (
+                      <Link
+                        to={`/Asistencia/${grupo.id_grupo}`}
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 bg-purple-50 hover:bg-purple-100 text-purple-700 text-sm font-semibold px-3 py-2 rounded-xl transition"
+                      >
+                        <FontAwesomeIcon icon={faClipboardCheck} />
+                        Asistencia
+                      </Link>
+                    )}
                     <Link
                       to={
                         grupo.tipo === "bachillerato"

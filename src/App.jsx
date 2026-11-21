@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import './App.css'
-import {BrowserRouter as Router , Routes,Route} from 'react-router-dom'
+import {BrowserRouter as Router , Routes,Route, Navigate} from 'react-router-dom'
+import { ASISTENCIA_VISIBLE } from './utils/nivelesActivos.js'
 import Dashboard from './pages/Dashboard/Dashboard'
 import SubirCalificaciones from './pages/SubirCalificaciones/SubirCalificaciones'
 import ConsultarGrupos from './pages/ConsultarGrupos/ConsultarGrupos'
@@ -24,6 +25,9 @@ import MiGrupo from './pages/MiGrupo/MiGrupo'
 import CalificarBachillerato from './pages/Calificar/CalificarBachillerato'
 import CalificarUniversidad from './pages/Calificar/CalificarUniversidad'
 import TomarAsistencia from './pages/Asistencia/TomarAsistencia'
+
+// v2.0: asistencia oculta — si se entra por URL directa, regresa al Dashboard.
+const AsistenciaOcultaDocente = () => <Navigate to="/Dashboard" replace />
 import PendientesCalificaciones from './pages/PendientesCalificaciones/PendientesCalificaciones'
 import WhatsAppFloatingButton from './components/WhatsAppFloatingButton'
 import RutaProtegida from './components/RutaProtegida.jsx'
@@ -50,7 +54,7 @@ function App() {
         <Route path='/Calificar/Bachillerato/:id_grupo' Component={CalificarBachillerato}/>
         <Route path='/Calificar/Secundaria/:id_grupo' Component={CalificarBachillerato}/>
         <Route path='/Calificar/Universidad/:id_grupo' Component={CalificarUniversidad}/>
-        <Route path='/Asistencia/:id_grupo' Component={TomarAsistencia}/>
+        <Route path='/Asistencia/:id_grupo' Component={ASISTENCIA_VISIBLE ? TomarAsistencia : AsistenciaOcultaDocente}/>
         <Route path='/PendientesCalificaciones' Component={PendientesCalificaciones}/>
 
         {/* SUBIR CALIFICACIONES */}
