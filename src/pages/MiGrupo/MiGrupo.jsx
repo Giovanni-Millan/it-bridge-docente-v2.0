@@ -5,6 +5,7 @@ import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faArrowLeft, faUserGraduate, faSearch } from "@fortawesome/free-solid-svg-icons";
 import { useNavigate, useParams } from "react-router-dom";
 import Swal from "sweetalert2";
+import { etiquetaNivel, badgeNivel, esSedeVirtual } from "../../utils/nivelesActivos.js";
 
 export default function MiGrupo() {
   const { id_grupo } = useParams();
@@ -82,6 +83,9 @@ export default function MiGrupo() {
     );
   });
 
+  // Autoplaneado y Preparatoria Virtual se miden por plan de meses, no cuatrimestre.
+  const usaPlanMeses = grupo?.tipo === "autoplaneado" || grupo?.tipo === "preparatoria_virtual";
+
   if (loading || !autorizado) {
     return (
       <div className="min-h-screen bg-gray-100">
@@ -110,27 +114,15 @@ export default function MiGrupo() {
           <div className="bg-white rounded-2xl shadow-md p-6 mb-8 border border-gray-100">
             <div className="flex items-center gap-2 mb-1">
               <h1 className="text-2xl md:text-3xl font-bold text-gray-800">{grupo.nombre}</h1>
-              <span
-                className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
-                  grupo.tipo === "bachillerato"
-                    ? "bg-red-100 text-red-700"
-                    : grupo.tipo === "autoplaneado"
-                    ? "bg-green-100 text-green-700"
-                    : grupo.tipo === "secundaria"
-                    ? "bg-teal-100 text-teal-700"
-                    : "bg-blue-100 text-blue-700"
-                }`}
-              >
-                {grupo.tipo === "bachillerato"
-                  ? "Bachillerato"
-                  : grupo.tipo === "autoplaneado"
-                  ? "Autoplaneado"
-                  : grupo.tipo === "secundaria"
-                  ? "Secundaria"
-                  : "Universidad"}
+              <span className={`text-xs font-semibold px-2.5 py-1 rounded-full ${badgeNivel(grupo.tipo)}`}>
+                {etiquetaNivel(grupo.tipo)}
               </span>
               {grupo.sede_nombre && (
-                <span className="text-xs font-semibold bg-purple-50 text-purple-700 px-2.5 py-1 rounded-full">
+                <span
+                  className={`text-xs font-semibold px-2.5 py-1 rounded-full ${
+                    esSedeVirtual(grupo.sede_nombre) ? "bg-cyan-100 text-cyan-800" : "bg-purple-50 text-purple-700"
+                  }`}
+                >
                   {grupo.sede_nombre}
                 </span>
               )}
@@ -180,7 +172,7 @@ export default function MiGrupo() {
                     ? "Semestre"
                     : grupo?.tipo === "secundaria"
                     ? "Grado"
-                    : grupo?.tipo === "autoplaneado"
+                    : usaPlanMeses
                     ? "Plan"
                     : "Cuatrimestre"}
                 </th>
@@ -203,7 +195,7 @@ export default function MiGrupo() {
                     <td className="px-4 py-3 text-sm text-gray-900">{alumno.telefono || "-"}</td>
                     <td className="px-4 py-3 text-sm text-center">
                       <span className="inline-flex items-center justify-center bg-purple-100 text-purple-800 rounded-full px-2 py-0.5 text-xs">
-                        {grupo?.tipo === "autoplaneado"
+                        {usaPlanMeses
                           ? alumno.plan_meses
                             ? `${alumno.plan_meses} meses`
                             : "-"
@@ -235,7 +227,7 @@ export default function MiGrupo() {
                       ? `Semestre ${alumno.cuatrimestre ?? "-"}`
                       : grupo?.tipo === "secundaria"
                       ? `Grado ${alumno.cuatrimestre ?? "-"}`
-                      : grupo?.tipo === "autoplaneado"
+                      : usaPlanMeses
                       ? `Plan ${alumno.plan_meses ? `${alumno.plan_meses} meses` : "-"}`
                       : `Cuatrimestre ${alumno.cuatrimestre ?? "-"}`}
                   </span>

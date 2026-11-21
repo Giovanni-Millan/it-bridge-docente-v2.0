@@ -1,5 +1,6 @@
 import { supabase } from "../supabaseClient";
 import { PERIODO_ACTUAL } from "./periodoActual";
+import { esTipoActivo } from "./nivelesActivos.js";
 
 // Misma lógica de "pendiente" que usa el admin en Pendientes de Calificaciones
 // (bridge-admin-web), pero acotada de entrada a las asignaciones de UN solo
@@ -28,8 +29,12 @@ export async function calcularPendientesDocente(userId) {
   // 2026 una vez que ya estamos en SEP-DIC) no debe seguir generando
   // pendientes. Bachillerato no maneja `periodo` (solo año), así que esos
   // grupos se dejan pasar igual que en el filtro de periodo del Dashboard.
+  // v2.0: además, solo niveles activos (Universidad / Preparatoria Virtual).
+  // Preparatoria Virtual tampoco tiene `periodo` todavía, así que pasa igual.
   const asignaciones = asignacionesCrudas.filter(
-    (a) => !a.periodo || (a.periodo === PERIODO_ACTUAL.periodo && a.anio === PERIODO_ACTUAL.anio)
+    (a) =>
+      esTipoActivo(a.tipo) &&
+      (!a.periodo || (a.periodo === PERIODO_ACTUAL.periodo && a.anio === PERIODO_ACTUAL.anio))
   );
 
   if (asignaciones.length === 0) return [];

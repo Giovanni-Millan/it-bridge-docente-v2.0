@@ -15,6 +15,7 @@ import { Link } from "react-router-dom";
 import { supabase } from "../../supabaseClient";
 import Avatar from "../../components/Avatar.jsx";
 import { PERIODO_ACTUAL } from "../../utils/periodoActual";
+import { esTipoActivo, etiquetaNivel, badgeNivel, esSedeVirtual } from "../../utils/nivelesActivos.js";
 
 export default function Dashboard() {
   const [profesor, setProfesor] = useState(null);
@@ -57,7 +58,7 @@ export default function Dashboard() {
 
   // Grupos asignados a este profesor, con el total de alumnos de cada uno
   const fetchGrupos = async (userId) => {
-    const { data: gruposData, error: gruposError } = await supabase
+    let { data: gruposData, error: gruposError } = await supabase
       .from("vista_profesor_grupos")
       .select("*")
       .eq("id_profesor", userId);
@@ -66,6 +67,11 @@ export default function Dashboard() {
       console.error("Error al cargar grupos:", gruposError);
       return;
     }
+
+    // v2.0: el docente solo consulta grupos de niveles activos (Universidad,
+    // incluida Virtual, y Preparatoria Virtual). Los de Bachillerato/
+    // Secundaria/Autoplaneado siguen en la BD pero ya no se muestran.
+    gruposData = gruposData.filter((g) => esTipoActivo(g.tipo));
 
     const idsGrupos = gruposData.map((g) => g.id_grupo);
     let conteos = {};
@@ -92,41 +98,40 @@ export default function Dashboard() {
     window.location.href = "/";
   };
 
-  // Filtros rápidos de "Mis Grupos" por tipo (universidad / bachillerato / autoplaneado).
-  // Mismos colores que ya usaban las etiquetas de cada tarjeta de grupo:
-  // universidad=azul, bachillerato=rojo, autoplaneado=verde (ver badge más abajo).
+  // Filtros rápidos de "Mis Grupos" (v2.0): Universidad (cualquier
+  // modalidad), Virtual (grupos de la sede Virtual: Universidad Virtual y
+  // Preparatoria Virtual) y Preparatoria Virtual. Colores = badges de abajo.
   const FILTROS_TIPO = [
     {
       valor: "todos",
       etiqueta: "Todos",
       activo: "bg-purple-700 text-white border-purple-700",
       inactivo: "bg-white text-purple-700 border-purple-200 hover:bg-purple-50",
+      coincide: () => true,
     },
     {
       valor: "universidad",
       etiqueta: "Universidad",
       activo: "bg-blue-700 text-white border-blue-700",
       inactivo: "bg-white text-blue-700 border-blue-200 hover:bg-blue-50",
+      coincide: (g) => g.tipo === "universidad",
     },
     {
-      valor: "bachillerato",
-      etiqueta: "Bachillerato",
-      activo: "bg-red-700 text-white border-red-700",
-      inactivo: "bg-white text-red-700 border-red-200 hover:bg-red-50",
+      valor: "virtual",
+      etiqueta: "Virtual",
+      activo: "bg-cyan-700 text-white border-cyan-700",
+      inactivo: "bg-white text-cyan-700 border-cyan-200 hover:bg-cyan-50",
+      coincide: (g) => esSedeVirtual(g.sede_nombre),
     },
     {
-      valor: "autoplaneado",
-      etiqueta: "Autoplaneado",
-      activo: "bg-green-700 text-white border-green-700",
-      inactivo: "bg-white text-green-700 border-green-200 hover:bg-green-50",
-    },
-    {
-      valor: "secundaria",
-      etiqueta: "Secundaria",
-      activo: "bg-teal-700 text-white border-teal-700",
-      inactivo: "bg-white text-teal-700 border-teal-200 hover:bg-teal-50",
+      valor: "preparatoria_virtual",
+      etiqueta: "Preparatoria Virtual",
+      activo: "bg-cyan-900 text-white border-cyan-900",
+      inactivo: "bg-white text-cyan-900 border-cyan-200 hover:bg-cyan-50",
+      coincide: (g) => g.tipo === "preparatoria_virtual",
     },
   ];
+  const filtroTipoActual = FILTROS_TIPO.find((f) => f.valor === filtroTipo) || FILTROS_TIPO[0];
 
   // Pestañas de periodo (ciclo cuatrimestral). Bachillerato no maneja
   // periodo (solo semestre/año, ver CrearGrupo.jsx), así que esos grupos
@@ -152,7 +157,7 @@ export default function Dashboard() {
         !g.periodo ||
         (g.periodo === periodoSeleccionado.periodo && g.anio === periodoSeleccionado.anio)
     )
-    .filter((g) => filtroTipo === "todos" || g.tipo === filtroTipo)
+    .filter((g) => filtroTipoActual.coincide(g))
     .filter((g) => {
       const termino = busquedaMateria.trim().toLowerCase();
       if (!termino) return true;
@@ -289,7 +294,13 @@ export default function Dashboard() {
                   </div>
                   <h4 className="text-lg font-semibold text-gray-800 mb-1">{grupo.grupo_nombre}</h4>
                   {grupo.sede_nombre && (
-                    <span className="inline-block text-xs font-semibold bg-purple-50 text-purple-700 px-2.5 py-1 rounded-full mb-1">
+                    <span
+                      className={`inline-block text-xs font-semibold px-2.5 py-1 rounded-full mb-1 ${
+                        esSedeVirtual(grupo.sede_nombre)
+                          ? "bg-cyan-100 text-cyan-800"
+                          : "bg-purple-50 text-purple-700"
+                      }`}
+                    >
                       {grupo.sede_nombre}
                     </span>
                   )}
@@ -299,24 +310,8 @@ export default function Dashboard() {
                       {grupo.materia}
                     </p>
                   )}
-                  <span
-                    className={`inline-block text-xs font-semibold px-2.5 py-1 rounded-full mb-1 ${
-                      grupo.tipo === "bachillerato"
-                        ? "bg-red-100 text-red-700"
-                        : grupo.tipo === "autoplaneado"
-                        ? "bg-green-100 text-green-700"
-                        : grupo.tipo === "secundaria"
-                        ? "bg-teal-100 text-teal-700"
-                        : "bg-blue-100 text-blue-700"
-                    }`}
-                  >
-                    {grupo.tipo === "bachillerato"
-                      ? "Bachillerato"
-                      : grupo.tipo === "autoplaneado"
-                      ? "Autoplaneado"
-                      : grupo.tipo === "secundaria"
-                      ? "Secundaria"
-                      : "Universidad"}
+                  <span className={`inline-block text-xs font-semibold px-2.5 py-1 rounded-full mb-1 ${badgeNivel(grupo.tipo)}`}>
+                    {etiquetaNivel(grupo.tipo)}
                   </span>
                   <p className="text-gray-600 text-sm font-medium mb-1">
                     {grupo.carrera_nombre || "Sin carrera asignada"}

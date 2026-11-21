@@ -30,6 +30,7 @@ const ABREVIATURAS_CARRERA = {
   inicios: "INI",
   logistica: "LOG",
   pedagogia: "PED",
+  preparatoria: "PREP", // v2.0: Preparatoria Virtual
   psicologia: "PSI",
   psicopedagogia: "PSI-PED",
   secundaria: "SEC",
