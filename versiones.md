@@ -12,6 +12,15 @@ Cada versión se documenta aquí con lo que trae, de la más reciente a la más 
 
 ---
 
+## 2.1.1 — 2026-12-12
+
+Banner navideño en el inicio del docente (temporal).
+
+- Arriba del Panel de Bienvenida: "¡Feliz Navidad, {nombre}!" de parte del Instituto, en verde, rojo y dorado, con esferas colgantes. No sale al imprimir.
+- Animación al pasar el mouse (o al tocarlo en celular): el banner se eleva, lo cruza un destello dorado, las esferas se sacuden, la estrella gira y la nieve se desplaza. Respeta "reducir movimiento".
+- Responsivo: en celular las esferas cuelgan centradas arriba y el texto va centrado; en tablet y escritorio, texto a la izquierda y esferas a la derecha.
+- Componente `src/components/BannerNavidad.jsx`. Se apaga con el mismo `NAVIDAD_ACTIVA = false` de `DecoracionNavidad.jsx` (ahora exportado, en los 4 portales).
+
 ## 2.1.0 — 2026-12-10
 
 Decoración de Navidad (temporal) en los 4 portales web.

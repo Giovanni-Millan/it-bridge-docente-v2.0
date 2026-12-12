@@ -14,6 +14,7 @@ import {
 import { Link } from "react-router-dom";
 import { supabase } from "../../supabaseClient";
 import Avatar from "../../components/Avatar.jsx";
+import BannerNavidad from "../../components/BannerNavidad.jsx";
 import { PERIODO_ACTUAL } from "../../utils/periodoActual";
 import {
   esTipoActivo,
@@ -191,6 +192,8 @@ export default function Dashboard() {
       <Navbar titulo="Instituto Tecnológico Bridge" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        <BannerNavidad nombre={profesor?.nombre} />
+
         {/* Panel de bienvenida */}
         <div className="bg-white rounded-2xl shadow-lg border border-purple-100 overflow-hidden mb-10">
           <div className="bg-gradient-to-r from-purple-800 to-purple-600 px-6 py-4">
